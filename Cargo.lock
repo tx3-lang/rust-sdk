@@ -609,9 +609,9 @@ checksum = "42f5e15c9953c5e4ccceeb2e7382a716482c34515315f7b03532b8b4e8393d2d"
 
 [[package]]
 name = "pallas-addresses"
-version = "1.0.0"
+version = "1.5.0-rc.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a454bf65522d3114aeedbc6e44a0f5a00d384b15c8cd45a16be61d925979602f"
+checksum = "84c239845e5aea059cf85d17de8b6971fb8f6575ef0a9d4b2a45a2c10ad6fcc3"
 dependencies = [
  "base58",
  "bech32",
@@ -625,9 +625,9 @@ dependencies = [
 
 [[package]]
 name = "pallas-codec"
-version = "1.0.0"
+version = "1.5.0-rc.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "243ff83c13d40b3b089dbfe102372484c530da0a917aa60cfce80793aad9d0e8"
+checksum = "08458513d43d89daed59d9c6732f0c1ae346c00eb4d08d1c432097d792ef22df"
 dependencies = [
  "hex",
  "minicbor",
@@ -637,9 +637,9 @@ dependencies = [
 
 [[package]]
 name = "pallas-crypto"
-version = "1.0.0"
+version = "1.5.0-rc.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a9fb8dcda11769c8f665c398b217efbef46493d449ed503134d39011bdd81e44"
+checksum = "0ee7b5abbe8a5b13aaf05625272a9a5a9adc3ea97b2911c13986611fa069b803"
 dependencies = [
  "cryptoxide",
  "hex",
