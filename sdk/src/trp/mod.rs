@@ -749,4 +749,59 @@ mod tests {
         assert_eq!(value["query"]["supportMany"], true);
         assert_eq!(value["search_space"]["byRefCount"], 3);
     }
+
+    fn search_space_counts(error: Error) -> (Option<i64>, Option<i64>, Option<i64>) {
+        let Error::InputNotResolved(diagnostic) = error else {
+            panic!("expected InputNotResolved, got {error:?}");
+        };
+
+        let space = diagnostic.search_space;
+        (
+            space.by_address_count,
+            space.by_asset_class_count,
+            space.by_ref_count,
+        )
+    }
+
+    #[test]
+    fn input_not_resolved_decodes_snake_case_search_space_counts() {
+        let error = input_not_resolved(serde_json::json!({
+            "name": "source",
+            "query": {
+                "collateral": false,
+                "min_amount": { "naked": "2000000" },
+                "refs": [],
+                "support_many": false
+            },
+            "search_space": {
+                "by_address_count": 12,
+                "by_asset_class_count": 4,
+                "by_ref_count": 1,
+                "matched": []
+            }
+        }));
+
+        assert_eq!(search_space_counts(error), (Some(12), Some(4), Some(1)));
+    }
+
+    #[test]
+    fn input_not_resolved_decodes_camel_case_search_space() {
+        let error = input_not_resolved(serde_json::json!({
+            "name": "source",
+            "query": {
+                "collateral": false,
+                "minAmount": { "naked": "2000000" },
+                "refs": [],
+                "supportMany": false
+            },
+            "searchSpace": {
+                "byAddressCount": 12,
+                "byAssetClassCount": 4,
+                "byRefCount": 1,
+                "matched": []
+            }
+        }));
+
+        assert_eq!(search_space_counts(error), (Some(12), Some(4), Some(1)));
+    }
 }
