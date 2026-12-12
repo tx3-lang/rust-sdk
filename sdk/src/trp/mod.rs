@@ -657,3 +657,96 @@ impl Client {
         Ok(out)
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn input_not_resolved(data: Value) -> Error {
+        let payload: JsonRpcError = serde_json::from_value(serde_json::json!({
+            "code": -32002,
+            "message": "input not resolved: source",
+            "data": data,
+        }))
+        .unwrap();
+
+        Error::from(payload)
+    }
+
+    fn assert_source_unfunded(error: Error) {
+        let Error::InputNotResolved(diagnostic) = error else {
+            panic!("expected InputNotResolved, got {error:?}");
+        };
+
+        assert_eq!(diagnostic.name, "source");
+        assert_eq!(
+            diagnostic.query.min_amount,
+            HashMap::from([("naked".to_string(), "2000000".to_string())])
+        );
+        assert!(!diagnostic.query.support_many);
+        assert!(!diagnostic.query.collateral);
+        assert_eq!(diagnostic.search_space.by_address_count, None);
+        assert!(diagnostic.search_space.matched.is_empty());
+    }
+
+    #[test]
+    fn input_not_resolved_decodes_snake_case_payload() {
+        let error = input_not_resolved(serde_json::json!({
+            "name": "source",
+            "query": {
+                "address": "addr_test1vqx",
+                "collateral": false,
+                "min_amount": { "naked": "2000000" },
+                "refs": [],
+                "support_many": false
+            },
+            "search_space": {
+                "by_address_count": null,
+                "by_asset_class_count": null,
+                "by_ref_count": null,
+                "matched": []
+            }
+        }));
+
+        assert_source_unfunded(error);
+    }
+
+    #[test]
+    fn input_not_resolved_decodes_camel_case_payload() {
+        let error = input_not_resolved(serde_json::json!({
+            "name": "source",
+            "query": {
+                "address": "addr_test1vqx",
+                "collateral": false,
+                "minAmount": { "naked": "2000000" },
+                "refs": [],
+                "supportMany": false
+            },
+            "search_space": {
+                "matched": []
+            }
+        }));
+
+        assert_source_unfunded(error);
+    }
+
+    #[test]
+    fn input_not_resolved_serializes_camel_case() {
+        let diagnostic: InputNotResolvedDiagnostic = serde_json::from_value(serde_json::json!({
+            "name": "source",
+            "query": {
+                "collateral": false,
+                "min_amount": { "naked": "2000000" },
+                "refs": [],
+                "support_many": true
+            },
+            "search_space": { "by_ref_count": 3, "matched": [] }
+        }))
+        .unwrap();
+
+        let value = serde_json::to_value(&diagnostic).unwrap();
+        assert_eq!(value["query"]["minAmount"]["naked"], "2000000");
+        assert_eq!(value["query"]["supportMany"], true);
+        assert_eq!(value["search_space"]["byRefCount"], 3);
+    }
+}
