@@ -2,4 +2,6 @@ push = false
 publish = false
 tag-name = "v{{version}}"
 pre-release-commit-message = "release: v{{version}}"
-pre-release-hook = ["git", "cliff", "-o", "CHANGELOG.md", "--tag", "v{{version}}"]
+# Runs in the crate directory: --workdir reads the whole repository's history,
+# and `git add` puts the new changelog into the release commit.
+pre-release-hook = ["sh", "-c", "git cliff --workdir .. -o CHANGELOG.md --tag v{{version}} && git add CHANGELOG.md"]
