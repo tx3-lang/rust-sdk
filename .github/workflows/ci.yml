@@ -80,6 +80,27 @@ jobs:
       - name: Render and verify codegen plugin
         run: bash .github/scripts/codegen-check.sh
 
+  release-config:
+    name: release config
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Rust toolchain
+        uses: dtolnay/rust-toolchain@1.91
+
+      - name: Install cargo-release and git-cliff
+        uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-release,git-cliff
+
+      - name: Rehearse cargo release patch
+        run: bash .github/scripts/release-config-check.sh
+
   e2e:
     name: e2e
     runs-on: ubuntu-latest

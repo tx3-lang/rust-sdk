@@ -2,6 +2,7 @@ push = false
 publish = false
 tag-name = "v{{version}}"
 pre-release-commit-message = "release: v{{version}}"
-# Runs in the crate directory: --workdir reads the whole repository's history,
-# and `git add` puts the new changelog into the release commit.
-pre-release-hook = ["sh", "-c", "git cliff --workdir .. -o CHANGELOG.md --tag v{{version}} && git add CHANGELOG.md"]
+# Runs in the crate directory: --workdir reads the whole repository's history.
+# A dry run (DRY_RUN=true) only prints the new section and leaves the tree
+# untouched; a real run writes the changelog and stages it for the release commit.
+pre-release-hook = ["sh", "-c", "if [ \"$DRY_RUN\" = true ]; then exec git cliff --workdir .. --unreleased --tag v{{version}}; fi; git cliff --workdir .. -o CHANGELOG.md --tag v{{version}} && git add CHANGELOG.md"]
