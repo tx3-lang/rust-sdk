@@ -22,6 +22,12 @@ gen="$(mktemp -d)"
 gen_complex="$(mktemp -d)"
 trap 'rm -rf "$gen" "$gen_complex"' EXIT
 
+# The rendered crates have no lockfile, so cargo resolves them fresh. Prefer
+# the newest dependency versions the active toolchain supports over ones that
+# declare a newer `rust-version`. A client user on this toolchain needs the
+# same setting: the rendered crate does not opt into it by default.
+export CARGO_RESOLVER_INCOMPATIBLE_RUST_VERSIONS=fallback
+
 tx3c codegen \
   --tii "$repo_root/sdk/tests/fixtures/transfer.tii" \
   --template rust-client \
