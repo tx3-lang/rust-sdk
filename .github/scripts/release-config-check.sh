@@ -52,16 +52,19 @@ changed="$(git diff --name-only "$before" HEAD | sort | tr '\n' ' ')"
 
 version="$(git describe --tags --exact-match HEAD)"
 
-# Sections must be exactly the stable v* tags, newest first: other tags make
-# no section, and the newest section is bounded by the previous v* tag.
+# Every section must be a stable v* tag, newest first, starting at the new
+# version; a release of only skipped commits may have none. A newest section
+# not bounded by the previous v* tag would swallow every older section.
 sections="$(sed -n 's/^## \[\([^]]*\)\].*/\1/p' sdk/CHANGELOG.md)"
-expected="$(git tag --merged HEAD --sort=-v:refname \
+tags="$(git tag --merged HEAD --sort=-v:refname \
   | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sed 's/^v//')"
-[ "$sections" = "$expected" ] || {
-  echo "::error::sdk/CHANGELOG.md sections do not match the v* tags"
-  diff <(echo "$expected") <(echo "$sections") || true
+in_order="$(grep -Fx -f <(echo "$sections") <<<"$tags" || true)"
+if [ "$sections" != "$in_order" ] || [ "$(head -n1 <<<"$sections")" != "${version#v}" ] \
+  || { [ "$(wc -l <<<"$tags")" -gt 1 ] && [ "$(wc -l <<<"$sections")" -lt 2 ]; }; then
+  echo "::error::sdk/CHANGELOG.md sections do not follow the v* tags"
+  diff <(echo "$tags") <(echo "$sections") || true
   exit 1
-}
+fi
 
 newest="$(awk '/^## \[/{n++} n==1' sdk/CHANGELOG.md)"
 grep -q "Release rehearsal" <<<"$newest" || {
