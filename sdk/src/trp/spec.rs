@@ -441,15 +441,27 @@ pub struct ResolveParams {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct SearchSpaceDiagnostic {
     /// Count of UTXOs found by address query.
-    #[serde(rename = "byAddressCount", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "byAddressCount",
+        alias = "by_address_count",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub by_address_count: Option<i64>,
 
     /// Count of UTXOs found by asset class query.
-    #[serde(rename = "byAssetClassCount", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "byAssetClassCount",
+        alias = "by_asset_class_count",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub by_asset_class_count: Option<i64>,
 
     /// Count of UTXOs found by reference query.
-    #[serde(rename = "byRefCount", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "byRefCount",
+        alias = "by_ref_count",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub by_ref_count: Option<i64>,
 
     /// List of matched UTXO references.
@@ -480,7 +492,7 @@ pub struct InputQueryDiagnostic {
     pub collateral: bool,
 
     /// Minimum amount requirements by asset.
-    #[serde(rename = "minAmount")]
+    #[serde(rename = "minAmount", alias = "min_amount")]
     pub min_amount: std::collections::HashMap<String, String>,
 
     /// Specific UTXO references to include.
@@ -488,7 +500,7 @@ pub struct InputQueryDiagnostic {
     pub refs: Vec<String>,
 
     /// Whether multiple UTXOs are supported.
-    #[serde(rename = "supportMany")]
+    #[serde(rename = "supportMany", alias = "support_many")]
     pub support_many: bool,
 }
 
@@ -532,7 +544,7 @@ pub struct InputNotResolvedDiagnostic {
     pub query: InputQueryDiagnostic,
 
     /// Search space diagnostic information.
-    #[serde(rename = "search_space")]
+    #[serde(rename = "search_space", alias = "searchSpace")]
     pub search_space: SearchSpaceDiagnostic,
 }
 
