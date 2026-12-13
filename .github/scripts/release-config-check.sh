@@ -31,6 +31,9 @@ require_clean() {
   fi
 }
 
+# A commit cliff.toml groups, so the rehearsal always has a section to write,
+# even when HEAD is itself a release commit or holds only skipped commits.
+git commit --allow-empty --quiet -m "fix: release rehearsal"
 before="$(git rev-parse HEAD)"
 
 cargo release patch --no-push --no-publish --allow-branch '*'
@@ -48,8 +51,21 @@ changed="$(git diff --name-only "$before" HEAD | sort | tr '\n' ' ')"
 }
 
 version="$(git describe --tags --exact-match HEAD)"
-grep -q "^## \[${version#v}\]" sdk/CHANGELOG.md || {
-  echo "::error::sdk/CHANGELOG.md has no section for $version"
+
+# Sections must be exactly the stable v* tags, newest first: other tags make
+# no section, and the newest section is bounded by the previous v* tag.
+sections="$(sed -n 's/^## \[\([^]]*\)\].*/\1/p' sdk/CHANGELOG.md)"
+expected="$(git tag --merged HEAD --sort=-v:refname \
+  | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sed 's/^v//')"
+[ "$sections" = "$expected" ] || {
+  echo "::error::sdk/CHANGELOG.md sections do not match the v* tags"
+  diff <(echo "$expected") <(echo "$sections") || true
+  exit 1
+}
+
+newest="$(awk '/^## \[/{n++} n==1' sdk/CHANGELOG.md)"
+grep -q "Release rehearsal" <<<"$newest" || {
+  echo "::error::the $version section does not list the commits since the last v* tag"
   exit 1
 }
 echo "release rehearsal ok: $version"

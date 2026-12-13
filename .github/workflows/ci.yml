@@ -96,7 +96,7 @@ jobs:
       - name: Install cargo-release and git-cliff
         uses: taiki-e/install-action@v2
         with:
-          tool: cargo-release,git-cliff
+          tool: cargo-release@0.25.20,git-cliff@2.14.2
 
       - name: Rehearse cargo release patch
         run: bash .github/scripts/release-config-check.sh
